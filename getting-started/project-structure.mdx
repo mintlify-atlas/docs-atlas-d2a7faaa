@@ -1,5 +1,5 @@
 ---
-title: "Project Structure and File Organization"
+title: "Persona 3 Portfolio: Project Structure and File Layout"
 sidebarTitle: "Project Structure"
 description: "A walkthrough of every directory and source file in the Persona 3 portfolio project, explaining what each file does and how the pieces connect."
 ---
@@ -54,7 +54,7 @@ persona3-website/
 
 <CardGroup cols={2}>
   <Card title="App.jsx" icon="route" href="/components/p3-menu">
-    Defines the `AnimatedRoutes` component, which wraps `<Routes>` in Framer Motion's `<AnimatePresence mode="wait">`. Each `<Route>` element is wrapped in a `<PageTransition>` with a variant prop to select the correct transition animation. Also defines the `MenuScreen` helper that combines the background `<video>` with `<P3Menu>`.
+    Defines the `AnimatedRoutes` component, which wraps `<Routes>` in Framer Motion's `<AnimatePresence mode="wait">`. Routes for `/about` and `/socials` pass a `variant` prop to `<PageTransition>`; the main menu and resume routes use the default transition. Also defines the `MenuScreen` helper that combines the background `<video>` with `<P3Menu>`.
   </Card>
   <Card title="P3Menu.jsx" icon="list" href="/components/p3-menu">
     The main menu overlay rendered at `/`. Maintains an `active` index with `useState` and registers `ArrowUp`, `ArrowDown`, and `Enter` key listeners. Each item in the `ITEMS` array has its own font size, skew angles, and offset values to produce the staggered, tilted JRPG menu look.
@@ -137,9 +137,20 @@ body {
 
 Setting `overflow: hidden` on `body` is intentional — it prevents scrollbars from appearing during page transition animations that temporarily render elements outside the viewport.
 
-**`src/App.css`** defines the `#menu-screen` pattern used by every page component:
+**`src/App.css`** contains its own `*` reset and `body` baseline, then defines the `#menu-screen` pattern used by every page component:
 
 ```css src/App.css
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  overflow: hidden;
+}
+
 #menu-screen {
   position: relative;
   width: 100vw;

@@ -1,7 +1,7 @@
 ---
 title: "ResumePage: Game-Style Portfolio Section Viewer"
 sidebarTitle: "Resume Page"
-description: "A Persona 3-inspired resume screen with animated card navigation, a circular entry reveal, and a structured detail panel for portfolio sections."
+description: "A Persona 3-inspired resume screen with animated card navigation, a circular entry reveal overlay, and a structured detail panel for portfolio sections."
 ---
 
 The `ResumePage` component transforms a traditional résumé into a Persona 3-style section viewer. A stack of parallelogram cards on the left represents portfolio categories — Education, Skills, Projects, and Experience — while the right side displays a detailed breakdown panel for whichever card is active. A looping background video plays behind the UI, and all navigation is keyboard-driven.
@@ -9,7 +9,7 @@ The `ResumePage` component transforms a traditional résumé into a Persona 3-st
 ## Props
 
 <ParamField path="src" type="string" required>
-  The URL or path to the background video asset. This is passed directly to an HTML `<video>` element's `src` attribute and loops silently behind the card UI. Use a relative asset path (e.g. `"/assets/bg.mp4"`) or an absolute URL.
+  The URL or path to the background video asset. This is passed directly to an HTML `<video>` element's `src` attribute and loops silently behind the card UI, and is also used as the source for the entry reveal overlay video. Use a relative asset path (e.g. `"/assets/bg.mp4"`) or an absolute URL.
 </ParamField>
 
 ## Screen Layout
@@ -72,20 +72,16 @@ Add, remove, or rename rows freely. Each row in the array renders as one line in
 
 ## Entry Animation
 
-When the route mounts, each card plays the `resume-entry-reveal` keyframe animation. This uses a **circular clip-path** that expands outward from the center of the element:
+When the route mounts, a full-screen `.resume-entry-mask` overlay div plays the `resume-entry-reveal` animation. This div sits above the entire UI at `z-index: 9` and contains its own copy of the background video. The animation uses a **circular clip-path** that expands outward from the center of the screen, revealing the video overlay as it grows:
 
 ```css
 @keyframes resume-entry-reveal {
-  from {
-    clip-path: circle(0% at 50% 50%);
-  }
-  to {
-    clip-path: circle(150% at 50% 50%);
-  }
+  from { clip-path: circle(0 at 50% 50%); }
+  to   { clip-path: circle(150vmax at 50% 50%); }
 }
 ```
 
-Cards are staggered so they appear one after another. This gives the impression of the resume screen "loading in" on each navigation visit, matching the Persona 3 menu reveal style.
+The `.resume-entry-mask` plays this animation once (`forwards`) over 1.2 s. Because the mask covers the whole viewport, the effect looks like the resume screen "loading in" with a circular wipe — matching the Persona 3 menu reveal style.
 
 ## Keyboard Controls
 
@@ -143,4 +139,5 @@ To add a detail panel for **Skills**, **Projects**, or **Experience**, follow th
 | `.resume-card.active` | Active state — background becomes white, text becomes black |
 | `.resume-badge` | Rotated Roman numeral chip with cyan border, positioned left of the card title |
 | `.resume-detail-panel` | Right-side detail panel — dark blue, clip-path shaped, holds row content |
-| `resume-entry-reveal` | Keyframe — circle clip-path expands from `0%` to `150%` at element center |
+| `.resume-entry-mask` | Full-screen overlay div that plays `resume-entry-reveal` once on mount, containing its own background video |
+| `resume-entry-reveal` | Keyframe — circle clip-path expands from `circle(0 at 50% 50%)` to `circle(150vmax at 50% 50%)` |

@@ -1,5 +1,5 @@
 ---
-title: "Routing and Navigation Architecture"
+title: "React Router v7 Routing and Navigation Architecture"
 sidebarTitle: "Routing"
 description: "How React Router v7, AnimatePresence, and keyboard-driven navigation work together to power every page transition in the portfolio."
 ---
@@ -99,6 +99,7 @@ Every page registers its own `keydown` handler via `useEffect` so that the inter
 | **Socials** (`/socials`) — left panel | `↑` / `↓` | Move between social platform items |
 | **Socials** (`/socials`) — left panel | `Enter` | Open the platform link in a new tab |
 | **Socials** (`/socials`) — left panel | `→` | Switch focus to the right info-bar panel |
+| **Socials** (`/socials`) — left panel | `←` | Navigate back (`navigate(-1)`) |
 | **Socials** (`/socials`) — right panel | `↑` / `↓` | Move between content bars |
 | **Socials** (`/socials`) — right panel | `Enter` | Open the selected bar's link in a new tab |
 | **Socials** (`/socials`) — right panel | `←` | Switch focus back to the left panel |

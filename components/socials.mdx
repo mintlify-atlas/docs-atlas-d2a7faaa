@@ -16,7 +16,7 @@ The `Socials` component is a full-screen social media hub styled after the Perso
 A vertical stack of `.sc-bar-outer` rows, one per entry in `ITEMS`. The active platform's bar expands to `90px`, reveals the red underlay (`.sc-bar-red`), and shows a white fill growing from the right. Platform icon, label, and handle text are all rendered inside the bar. A `.sc-right-nav` overlay in the top-right corner shows the LB / RB navigation hints.
 
 **Right Panel — Info Bars (`.sc-info-bar-wrap`)**
-A set of fixed-position bars slides in from the right whenever the active platform changes, animated via the `sc-infobar-in` keyframe with staggered delays. Each bar corresponds to one entry in the active item's `links` array and displays the matching count from `counts`. Bars at indices listed in `newBars` show a `newsign.png` "NEW" badge overlay. When focus is on the right panel, the selected bar gains a black border and white background (`.sc-info-bar-wrap.selected`).
+A set of fixed-position bars slides in from the right whenever the active platform changes, animated via the `sc-infobar-in` keyframe with staggered delays. Bars start at `top: 155px` and are spaced `52px` apart per bar index. Each bar corresponds to one entry in the active item's `links` array and displays the matching count from `counts`. Bars at indices listed in `newBars` show a `newsign.png` "NEW" badge overlay. When focus is on the right panel, the selected bar gains a black border and white background (`.sc-info-bar-wrap.selected`).
 
 ## The ITEMS Array
 
@@ -107,7 +107,7 @@ Use platform-appropriate abbreviations and brand colors to make the chips visual
 
 ## Info Bars
 
-The right panel renders one bar row for each index up to `ITEMS[active].bars`. The bar at position `i` maps to:
+The right panel renders one bar row for each index up to `ITEMS[active].bars`. The bars are fixed-position, starting at `top: 155px` for the first bar and increasing by `52px` per bar index (i.e. bar `i` is at `top: 155 + i * 52` px). The bar at position `i` maps to:
 
 - **Label / link** — `ITEMS[active].links[i]` — opened in a new tab on Enter
 - **Count** — `ITEMS[active].counts[i]` — displayed as a view or engagement figure
@@ -130,7 +130,7 @@ Focus state is either `"left"` (platform list) or `"right"` (info bars). The act
 | `ArrowUp` | Move selection to the previous platform |
 | `ArrowDown` | Move selection to the next platform |
 | `Enter` | Open `ITEMS[active].href` in a new tab |
-| `ArrowRight` | Move focus to the right panel (`focus → "right"`) |
+| `ArrowRight` | Move focus to the right panel (`focus → "right"`) and reset selected bar to `0` |
 | `ArrowLeft` | Navigate back (`navigate(-1)`) |
 | `Escape` / `Backspace` | Navigate back (`navigate(-1)`) |
 
@@ -142,6 +142,7 @@ Focus state is either `"left"` (platform list) or `"right"` (info bars). The act
 | `ArrowDown` | Move selection to the next info bar |
 | `Enter` | Open `ITEMS[active].links[selectedBar]` in a new tab |
 | `ArrowLeft` | Move focus back to the left panel (`focus → "left"`) |
+| `Escape` / `Backspace` | Navigate back (`navigate(-1)`) |
 
 ## Focus State
 
@@ -152,9 +153,9 @@ The `focus` state string controls which panel receives keyboard input:
 const [focus, setFocus] = useState("left");
 ```
 
-When `focus === "left"`, the platform list handles all key events. Pressing → switches focus to `"right"`, enabling navigation within the info bars for the active platform. Pressing ← from the right panel returns focus to `"left"` without changing the active platform.
+When `focus === "left"`, the platform list handles all key events. Pressing → switches focus to `"right"` and resets the selected bar index to `0`, enabling navigation within the info bars for the active platform. Pressing ← from the right panel returns focus to `"left"` without changing the active platform.
 
-The selected bar index resets to `0` each time a new platform becomes active or focus moves to the right panel.
+Note that the selected bar index is **only** reset to `0` when `→` is pressed to move focus to the right panel — it is not automatically reset when the active platform changes via ↑/↓.
 
 ## Adding a New Platform
 
@@ -211,6 +212,6 @@ The selected bar index resets to `0` each time a new platform becomes active or 
 | `.sc-bar-fill` | White section that grows from the right edge of the active bar |
 | `.sc-bar-red` | Red parallelogram underlay revealed on active bar |
 | `.sc-right-nav` | Fixed top-right overlay with LB / RB navigation hints at `100px` font size |
-| `.sc-info-bar-wrap` | Right-panel info bar row — fixed position, staggered slide-in animation |
+| `.sc-info-bar-wrap` | Right-panel info bar row — fixed position starting at `top: 155px`, staggered `52px` per bar, slides in via `sc-infobar-in` |
 | `.sc-info-bar-wrap.selected` | Selected info bar — black border and white background |
 | `sc-infobar-in` | Keyframe — bar slides in from the right edge of the screen |

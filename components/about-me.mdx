@@ -1,7 +1,7 @@
 ---
 title: "AboutMe: Interactive Character Profile Screen"
 sidebarTitle: "About Me"
-description: "A Persona 3-styled character profile screen with animated bars, keyboard navigation, and a reveal panel showing personal info and a portrait."
+description: "A Persona 3-styled character profile screen with keyboard navigation and a reveal panel showing personal bio text and a portrait image."
 ---
 
 The `AboutMe` component is a full-screen, keyboard-driven character profile page inspired by the Persona 3 status screen. It renders three animated parallelogram bars on the left — each representing a personal fact category — and an overlay reveal panel that slides in when the user presses **Enter** or **→**, displaying character art alongside structured bio content.
@@ -18,7 +18,7 @@ The screen is split into two interactive layers that exist simultaneously in the
 Three `.sc-bar-outer` rows stack on the left side of the screen. The active bar expands to 90 px height, reveals a red underlay (`.sc-bar-red`), and pushes a white fill section in from the right edge. Inactive bars sit at 64 px with a dark `#111` background. A `.sc-right-nav` overlay in the top-right corner shows LB / RB navigation hints at all times.
 
 **Layer 2 — Reveal Panel (shown on Enter / →)**
-Pressing Enter or → sets `revealed: true`, which fades in a dimmed overlay, animates a white rotated panel (`.sc-reveal-panel`) in from the left at `−20 deg`, and slides a character portrait (`.sc-main-portrait-shell`) in from the right with a blur effect. Pressing ← dismisses the panel without leaving the route.
+Pressing Enter or → sets `revealed: true`, which fades in a dimmed overlay, animates a white rotated panel (`.sc-reveal-panel`) in from the left at `−20 deg` starting at `top: 44vh`, and slides a character portrait (`.sc-main-portrait-shell`) in from the right with a blur effect. The panel displays the text content from `REVEAL_CONTENT` (upper lines and a lower caption) — it does **not** show info bars. Pressing ← dismisses the panel without leaving the route.
 
 ## The ITEMS Array
 
@@ -83,13 +83,13 @@ const ITEMS = [
 | `href` | `string` | External URL for reference |
 | `icon` | `string` | Emoji displayed left of the label |
 | `barIcon` | `image` | Imported PNG/SVG asset for the icon slot |
-| `bars` | `number` | How many info bar rows appear in the reveal panel |
+| `bars` | `number` | How many info bar rows are associated with this item |
 | `newBars` | `number[]` | Zero-based indices of bars that display a "NEW" badge |
 | `counts` | `string[]` | View / engagement count per info bar row |
 | `links` | `string[]` | Destination URL per info bar row |
-| `stats` | `object[]` | Two stat chips shown in the reveal panel (see Stats Object below) |
+| `stats` | `object[]` | Two stat chips shown in the bar (see Stats Object below) |
 
-To add a fourth category, append a new object to `ITEMS` and add a matching entry to `REVEAL_CONTENT`. The `ROLES` array must also be extended so every item has a role label and color.
+To add a fourth category, append a new object to `ITEMS` and add a matching entry to `REVEAL_CONTENT`. The `ROLES` array must also be extended so every item has a role entry.
 
 ## The REVEAL_CONTENT Array
 
@@ -159,17 +159,17 @@ Replace `mainm.jpeg`, `mainm2.jpeg`, and `mainf.jpeg` in `src/assets/` with port
 
 ### ROLES Array
 
-Each item also has a role label rendered as a colored badge:
+Each item has a role badge rendered inside the bar. Each entry carries the display text, the text color, a translucent background, and a border color:
 
 ```js
 const ROLES = [
-  { label: "LEADER", color: "gold" },
-  { label: "PARTY",  color: "#5b8cff" },
-  { label: "PARTY",  color: "#5b8cff" },
+  { text: "LEADER", color: "#e8c100", bg: "rgba(232,193,0,0.12)",    border: "rgba(232,193,0,0.5)"    },
+  { text: "PARTY",  color: "#4a8fff", bg: "rgba(74,143,255,0.12)",   border: "rgba(74,143,255,0.5)"   },
+  { text: "PARTY",  color: "#4a8fff", bg: "rgba(74,143,255,0.12)",   border: "rgba(74,143,255,0.5)"   },
 ];
 ```
 
-Change `label` and `color` to reflect the role you want displayed next to each bar's character sprite.
+Change `text`, `color`, `bg`, and `border` to reflect the role you want displayed next to each bar's character sprite.
 
 ## Keyboard Controls
 
@@ -177,9 +177,10 @@ All interaction is keyboard-driven. Mouse clicks are not wired in the default im
 
 | Key | Revealed = false | Revealed = true |
 |---|---|---|
-| `ArrowUp` | Move selection up in ITEMS | No effect |
-| `ArrowDown` | Move selection down in ITEMS | No effect |
-| `Enter` or `ArrowRight` | Open reveal panel (`revealed → true`) | No effect |
+| `ArrowUp` | Move selection up in ITEMS | Move selection up in ITEMS |
+| `ArrowDown` | Move selection down in ITEMS | Move selection down in ITEMS |
+| `Enter` | Open reveal panel (`revealed → true`) | No effect (already revealed) |
+| `ArrowRight` | Open reveal panel (`revealed → true`) | No effect (already revealed) |
 | `ArrowLeft` | Navigate back (`navigate(-1)`) | Close reveal panel (`revealed → false`) |
 | `Escape` or `Backspace` | Navigate back (`navigate(-1)`) | Navigate back (`navigate(-1)`) |
 
@@ -191,7 +192,7 @@ All interaction is keyboard-driven. Mouse clicks are not wired in the default im
 | `.sc-bar-outer.active` | Expands bar to `90px`, makes `.sc-bar-red` (#c4001a) visible as an underlay |
 | `.sc-bar-fill` | White section inside the bar that grows from the right edge when the bar is active |
 | `.sc-bar-red` | Red parallelogram underlay exposed when the bar is active |
-| `.sc-reveal-panel` | White rotated panel at `−20deg` that animates in from the left via `sc-reveal-bar-in` |
+| `.sc-reveal-panel` | White rotated panel at `−20deg`, positioned at `top: 44vh`, that animates in from the left via `sc-reveal-bar-in` |
 | `.sc-main-portrait-shell` | Full-height portrait container, `skewX(-8deg)`, animates in via `sc-portrait-in` |
 | `.sc-right-nav` | Fixed top-right overlay showing LB / RB button hints at `100px` font size |
 

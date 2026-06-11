@@ -20,7 +20,7 @@ The site uses a dark, high-contrast palette inspired by Persona 3's deep navy an
 |---|---|---|
 | Background base | `#04060f` | `P3Menu.jsx`, `App.css` |
 | Primary accent / active | `#c4001a` | `P3Menu.jsx`, `AboutMe.jsx`, `Socials.jsx`, `.p3-stripe` |
-| Highlight / selection | `#f38493` | `P3Menu.jsx` (active item glow), `.p3-stripe2` |
+| Highlight / selection | `rgba(245,122,139,0.22)` | `P3Menu.jsx` (`.p3-stripe2` background) |
 | Menu label active (dark fill) | `#6b0010` | `P3Menu.jsx` active label underlay |
 | Menu label inactive | `#3ce2ff` | `P3Menu.jsx` default label color |
 | Menu label hover | `#00d9ff` | `P3Menu.jsx` hover state |
@@ -128,7 +128,7 @@ Several purely decorative elements are defined in the global CSS and rendered as
 
 ### `.p3-stripe`
 
-A 5 px wide vertical stripe pinned to the right edge of the viewport, filled with the primary red accent (`#c4001a`).
+A 5 px wide vertical stripe pinned to the right edge of the viewport, filled with the primary red accent (`#c4001a`). It sits above page content (`z-index: 10`) and ignores mouse events so it never blocks interaction.
 
 ```css
 .p3-stripe {
@@ -138,6 +138,8 @@ A 5 px wide vertical stripe pinned to the right edge of the viewport, filled wit
   width: 5px;
   height: 100%;
   background: #c4001a;
+  z-index: 10;
+  pointer-events: none;
 }
 ```
 
@@ -145,7 +147,7 @@ To **change the color**, replace `#c4001a` with your accent. To **remove it**, d
 
 ### `.p3-stripe2`
 
-A thinner 2 px stripe, offset 9 px from the right edge, with a light-pink tint (`#f38493`). It creates the double-rule effect common in Persona UI frames.
+A thinner 2 px stripe, offset 9 px from the right edge, with a very faint pink-blush tint (`rgba(245,122,139,0.22)`). Its low opacity keeps the double-rule subtle against dark backgrounds.
 
 ```css
 .p3-stripe2 {
@@ -154,7 +156,9 @@ A thinner 2 px stripe, offset 9 px from the right edge, with a light-pink tint (
   top: 0;
   width: 2px;
   height: 100%;
-  background: #f38493;
+  background: rgba(245,122,139,0.22);
+  z-index: 10;
+  pointer-events: none;
 }
 ```
 
@@ -169,9 +173,13 @@ To change the watermark text, find the element in `P3Menu.jsx` and update its in
 <div className="p3-name-tag">your name / portfolio</div>
 ```
 
-### `.p3-bg-word`
+### `.p3-name-tag` positioning
 
-A large full-bleed "SYSTEM" text node rendered behind the menu list as a background watermark — a holdover from the original `P3Menu.jsx` prototype. To remove it, delete the `<div className="p3-bg-word">SYSTEM</div>` element and its CSS rule.
+The name tag element is absolutely positioned at `top: 18px; left: 22px` and rotated `18deg` clockwise via `transform: rotate(18deg)` with a `transform-origin` of `left top`. These values are defined directly in the inline `<style>` block inside `P3Menu.jsx`.
+
+<Note>
+  A `.p3-bg-word` "SYSTEM" watermark element is sometimes referenced in older forks of this project, but it is **not present** in the current `src/P3Menu.jsx`. You do not need to delete anything — the element and its CSS rule simply do not exist in this codebase.
+</Note>
 
 ---
 
@@ -188,7 +196,7 @@ Because styles are currently spread across components, a shared constants file c
     bg:          '#04060f',
     accent:      '#c4001a',
     accentDark:  '#6b0010',
-    highlight:   '#f38493',
+    highlight:   'rgba(245,122,139,0.22)',
     labelActive: '#3ce2ff',
     labelHover:  '#00d9ff',
     resumeBg:    '#10185f',

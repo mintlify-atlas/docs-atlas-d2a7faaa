@@ -1,5 +1,5 @@
 ---
-title: "Page Transition Animations with Framer Motion"
+title: "Page Transitions: Framer Motion Cinematic Wipe Variants"
 sidebarTitle: "Page Transitions"
 description: "A deep dive into the four cinematic wipe variants — default, about, resume, and socials — built with Framer Motion keyframe arrays and AnimatePresence."
 ---
@@ -102,7 +102,7 @@ const panels = [
 // Each panel:
 initial={{ x: -500, opacity: 0 }}
 animate={{ x: [-500, 20, 0], opacity: [1, 1, 0] }}
-transition={{ duration: 0.52, times: [0, 0.68, 1], ease: [0.22, 1, 0.36, 1] }}
+transition={{ duration: 0.52, delay: panel.delay, times: [0, 0.68, 1], ease: [0.22, 1, 0.36, 1] }}
 // clip-path: "polygon(0 0, 100% 0, calc(100% - 120px) 100%, 0 100%)"
 // transform: "rotate(-18deg)"
 ```

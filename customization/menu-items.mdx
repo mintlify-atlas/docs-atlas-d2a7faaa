@@ -128,22 +128,50 @@ Each object in `ITEMS` accepts the following fields:
   </Step>
 
   <Step title="Optionally add a PageTransition variant">
-    If you want a custom animated wipe for your new page, open `src/PageTransition.jsx` (or equivalent) and add a variant entry with the three color stops used by the transition animation.
+    `PageTransition.jsx` does **not** use a color-map lookup. Each transition style is its own named component function, and `TransitionOverlay` selects between them with explicit `if` checks. To add a custom wipe for your new page:
 
-    ```js
-    // Inside PageTransition color variant map
-    contact: ['#00184c', '#c4001a', '#ffffff'],
-    ```
-
-    Then pass the variant name when wrapping your page:
+    **1.** Define a new transition component in `src/PageTransition.jsx`, following the same pattern as the existing ones (e.g. `AboutTransition`, `SocialsTransition`):
 
     ```jsx
-    <PageTransition variant="contact">
-      <ContactPage />
-    </PageTransition>
+    // src/PageTransition.jsx
+
+    function ContactTransition() {
+      const panels = [
+        { color: '#00184c', delay: 0 },
+        { color: '#c4001a', delay: 0.05 },
+        { color: '#ffffff', delay: 0.1 },
+      ];
+      return panels.map((panel, i) => (
+        <motion.div
+          key={i}
+          style={{ position: 'fixed', inset: 0, background: panel.color, zIndex: 999 - i }}
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: [0, 1, 1, 0] }}
+          transition={{ duration: 0.45, delay: panel.delay, times: [0, 0.4, 0.6, 1] }}
+        />
+      ));
+    }
     ```
 
-    See [Page Transitions](/concepts/page-transitions) for full variant documentation.
+    **2.** Add an `if` branch for the new variant inside `TransitionOverlay`:
+
+    ```jsx
+    function TransitionOverlay({ variant }) {
+      if (variant === 'about')   return <AboutTransition />;
+      if (variant === 'resume')  return <ResumeTransition />;
+      if (variant === 'socials') return <SocialsTransition />;
+      if (variant === 'contact') return <ContactTransition />; // ← add this
+      return <DefaultTransition />;
+    }
+    ```
+
+    **3.** Pass the variant name when wrapping your page in `App.jsx`:
+
+    ```jsx
+    <Route path="/contact" element={
+      <PageTransition variant="contact"><ContactPage /></PageTransition>
+    } />
+    ```
   </Step>
 </Steps>
 
