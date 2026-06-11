@@ -1,0 +1,228 @@
+---
+title: "PageTransition: Framer Motion Route Animations"
+sidebarTitle: "PageTransition"
+description: "A Framer Motion wrapper that plays themed overlay animations between React Router v7 route changes, with four built-in per-page transition variants."
+---
+
+`PageTransition` is a Framer Motion wrapper component that intercepts React Router v7 route changes and plays a themed overlay animation before revealing the incoming page. It wraps `AnimatePresence` with `mode="wait"` so the outgoing page fully unmounts before the new one mounts, preventing two pages from rendering simultaneously during a transition. Four built-in overlay variants — `default`, `about`, `resume`, and `socials` — each express a distinct visual language tied to the page they introduce, from sweeping diagonal panels to cascading vertical stripes.
+
+## Props
+
+<ParamField path="children" type="ReactNode" required>
+  The page content to render inside the transition wrapper. This content fades in after the overlay animation completes, using a short `opacity` tween delayed by `0.18 s`.
+</ParamField>
+
+<ParamField path="variant" type="'default' | 'about' | 'resume' | 'socials'" default="default">
+  Selects which overlay animation plays when the route changes. Each variant uses a different set of coloured panels, directions, and easing curves. Defaults to `"default"` if omitted.
+</ParamField>
+
+## Usage
+
+Wrap each page component in `PageTransition` at the route level, passing the `variant` that matches the page being rendered:
+
+```jsx
+<PageTransition variant="about">
+  <AboutMe />
+</PageTransition>
+```
+
+Nest `PageTransition` inside a route element so that `useLocation` — which `PageTransition` calls internally — is within the router context. The `location.pathname` is used as the `key` on the outermost `motion.div`, which is what signals `AnimatePresence` to run exit and enter animations on every navigation.
+
+## Variants
+
+Each variant is implemented as a separate inner component that renders a small set of `motion.div` elements — coloured panels positioned with `position: fixed` — which animate in and out to form the transition effect.
+
+<Tabs>
+  <Tab title="Default">
+    The default transition sweeps three full-screen panels (`#0d1a3a`, `#1a6aff`, `#7dd4fc`) across the viewport from left to right using `scaleX`. Each panel originates from the left edge (`originX: 0`) and plays a four-keyframe sequence: collapsed → full → full → collapsed.
+
+    ```jsx
+    const defaultBlocks = ["#0d1a3a", "#1a6aff", "#7dd4fc"];
+
+    // Per panel:
+    initial={{ scaleX: 0 }}
+    animate={{ scaleX: [0, 1, 1, 0] }}
+    transition={{
+      duration: 0.45,
+      delay: i * 0.05,          // 0ms, 50ms, 100ms
+      times: [0, 0.4, 0.6, 1],
+      ease: [0.76, 0, 0.24, 1], // sharp deceleration
+    }}
+    ```
+
+    **Visual effect:** Three stacked full-screen layers wipe in from the left edge and retract in the same direction, revealing the new page beneath. The 50 ms stagger between layers creates a layered depth effect.
+  </Tab>
+  <Tab title="About">
+    The `about` variant fires three diagonal parallelogram panels — dark navy, cyan, and white — that slide in from the left and fade out. Each panel is clipped into a parallelogram shape and rotated −18 degrees, echoing the angular Persona UI language.
+
+    ```jsx
+    const panels = [
+      { color: "#00184c", top: "-12vh", left: "-18vw", width: "86vw", delay: 0    },
+      { color: "#53edff", top:  "24vh", left: "-10vw", width: "72vw", delay: 0.05 },
+      { color: "#ffffff", top:  "58vh", left: "-14vw", width: "82vw", delay: 0.1  },
+    ];
+
+    // Shared clip and rotation:
+    clipPath: "polygon(0 0, 100% 0, calc(100% - 120px) 100%, 0 100%)"
+    transform: "rotate(-18deg)"
+
+    // Per panel motion:
+    initial={{ x: -500, opacity: 0 }}
+    animate={{ x: [-500, 20, 0], opacity: [1, 1, 0] }}
+    transition={{
+      duration: 0.52,
+      delay: panel.delay,
+      times: [0, 0.68, 1],
+      ease: [0.22, 1, 0.36, 1], // fast in, smooth settle
+    }}
+    ```
+
+    **Visual effect:** Three overlapping diagonal slabs sweep in from off-screen left, momentarily covering the viewport, then fade to transparent as the page content appears beneath.
+  </Tab>
+  <Tab title="Resume">
+    The `resume` variant renders four horizontal card-shaped bars that fly in from the far left, briefly rest on-screen, then continue off to the right. A parallelogram clip (`polygon(0 0, 97% 0, 100% 100%, 3% 100%)`) gives each bar a slight lean, and the white bar carries a red box-shadow accent.
+
+    ```jsx
+    const cards = [
+      { top: "14vh", color: "#0f1760", delay: 0    },
+      { top: "31vh", color: "#7ff6ff", delay: 0.05 },
+      { top: "48vh", color: "#ffffff", delay: 0.1  },
+      { top: "65vh", color: "#0f1760", delay: 0.15 },
+    ];
+
+    // White card only:
+    boxShadow: "10px 0 0 #d63232"
+
+    // Per card motion:
+    initial={{ x: -900, opacity: 1 }}
+    animate={{ x: [-900, 30, 0, 900] }}
+    transition={{
+      duration: 0.6,
+      delay: card.delay,
+      times: [0, 0.48, 0.7, 1],
+      ease: [0.76, 0, 0.24, 1],
+    }}
+    ```
+
+    **Visual effect:** Four staggered horizontal bars shoot across the screen from left to right, momentarily stacking into a colour-block grid before exiting off the right edge.
+  </Tab>
+  <Tab title="Socials">
+    The `socials` variant drops three narrow vertical stripes — navy, cyan, and white — from above the viewport. They fall in, hold for a moment, then continue off the bottom. Each stripe is skewed 16 degrees on the X axis for the characteristic Persona slant.
+
+    ```jsx
+    const stripes = [
+      { color: "#00184c", left: "72vw", width: "24vw", delay: 0    },
+      { color: "#00dff7", left: "80vw", width: "14vw", delay: 0.06 },
+      { color: "#ffffff", left: "88vw", width:  "8vw", delay: 0.12 },
+    ];
+
+    // Shared transform:
+    transform: "skewX(-16deg)"
+    height: "112vh"   // oversized to cover the full viewport during skew
+
+    // Per stripe motion:
+    initial={{ y: -1200, opacity: 1 }}
+    animate={{ y: [-1200, 0, 0, 1200] }}
+    transition={{
+      duration: 0.56,
+      delay: stripe.delay,
+      times: [0, 0.42, 0.58, 1],
+      ease: [0.76, 0, 0.24, 1],
+    }}
+    ```
+
+    **Visual effect:** Three right-side vertical slashes fall from the top, briefly cover the right portion of the screen, then drop out of the bottom — giving the impression of a curtain being drawn and released.
+  </Tab>
+</Tabs>
+
+## Children Fade
+
+Regardless of which overlay variant is active, the page content (`children`) is always wrapped in a `motion.div` that performs a simple opacity tween:
+
+```jsx
+<motion.div
+  initial={{ opacity: 0 }}
+  animate={{ opacity: 1 }}
+  exit={{ opacity: 0 }}
+  transition={{ duration: 0.2, delay: 0.18 }}
+>
+  {children}
+</motion.div>
+```
+
+The **0.18 s delay** ensures the overlay panels have had time to begin clearing the viewport before the page content starts to appear, preventing a visual clash between the incoming content and the still-animating overlay. The `exit` opacity tween fires when the route changes and `AnimatePresence` signals the current page to leave.
+
+## Adding a New Variant
+
+Follow these steps to create a custom transition for a new page, such as a `"contact"` page.
+
+<Steps>
+  <Step title="Write a transition component">
+    Create a new inner component in `PageTransition.jsx` that returns one or more `motion.div` elements. Model it on the existing variants, using `position: fixed` and high `zIndex` values so the panels cover the page:
+
+    ```jsx
+    function ContactTransition() {
+      const blocks = [
+        { color: "#1a0033", delay: 0 },
+        { color: "#9b00ff", delay: 0.06 },
+        { color: "#ffffff", delay: 0.12 },
+      ];
+      return blocks.map((block, i) => (
+        <motion.div
+          key={i}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: block.color,
+            zIndex: 999 - i,
+            originY: 0,
+          }}
+          initial={{ scaleY: 0 }}
+          animate={{ scaleY: [0, 1, 1, 0] }}
+          transition={{
+            duration: 0.5,
+            delay: block.delay,
+            times: [0, 0.4, 0.6, 1],
+            ease: [0.76, 0, 0.24, 1],
+          }}
+        />
+      ));
+    }
+    ```
+  </Step>
+  <Step title="Register the variant in TransitionOverlay">
+    Add a new conditional branch inside the `TransitionOverlay` function so the router knows when to use your component:
+
+    ```jsx
+    function TransitionOverlay({ variant }) {
+      if (variant === "about")   return <AboutTransition />;
+      if (variant === "resume")  return <ResumeTransition />;
+      if (variant === "socials") return <SocialsTransition />;
+      if (variant === "contact") return <ContactTransition />; // add this
+      return <DefaultTransition />;
+    }
+    ```
+  </Step>
+  <Step title="Use the variant on your route">
+    Pass the new variant string to `PageTransition` wherever the new page is rendered:
+
+    ```jsx
+    <PageTransition variant="contact">
+      <Contact />
+    </PageTransition>
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  `AnimatePresence` must be configured with `mode="wait"` in the component that wraps your routes (typically `App.jsx`) for transitions to work correctly. Without `mode="wait"`, the incoming and outgoing pages mount simultaneously, causing overlay panels from both transitions to render on top of each other. The `PageTransition` component itself already uses `mode="wait"` internally, but the outer application shell must not introduce a second `AnimatePresence` without the same setting.
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="Page Transitions Concept" href="/concepts/page-transitions">
+    Conceptual overview of how AnimatePresence and location keys drive the transition system.
+  </Card>
+  <Card title="Animation System" href="/concepts/animation-system">
+    Full reference for the Framer Motion patterns used across the portfolio.
+  </Card>
+</CardGroup>

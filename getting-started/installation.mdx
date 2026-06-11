@@ -1,0 +1,118 @@
+---
+title: "Get Started with Persona 3 Portfolio Website"
+sidebarTitle: "Installation"
+description: "Clone the repo, install dependencies, add your video and image assets to src/assets/, and launch the Vite dev server to run the portfolio locally."
+---
+
+Before you begin, make sure you have **Node.js 18 or later** and **npm** installed on your machine. The project uses Vite 8 as its build tool, which requires a modern Node runtime. No other global tools are needed — everything else is installed as a local dependency.
+
+<Steps>
+
+  <Step title="Clone the repository">
+    Clone the project from GitHub to your local machine:
+
+    ```bash
+    git clone https://github.com/blairxu13/persona3-website
+    cd persona3-website
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    Install all npm packages declared in `package.json`:
+
+    <CodeGroup>
+
+    ```bash npm
+    npm install
+    ```
+
+    ```bash yarn
+    yarn install
+    ```
+
+    ```bash pnpm
+    pnpm install
+    ```
+
+    </CodeGroup>
+
+    This installs React 19, React Router DOM 7, Framer Motion 12, and all dev dependencies including Vite 8 and `@vitejs/plugin-react`.
+  </Step>
+
+  <Step title="Add video and image assets">
+    The repository does not include media files. Before the app can render correctly, you must place the following files inside `src/assets/`:
+
+    **Video files** (imported directly in `App.jsx`):
+
+    | File | Used by |
+    |---|---|
+    | `Mainn.mp4` | Main menu background (`/`) |
+    | `main1.mp4` | About Me background (`/about`) |
+    | `main2.mp4` | Resume background (`/resume`) |
+    | `main3.mp4` | Socials background (`/socials`) |
+
+    **Image files**:
+
+    | File | Used by |
+    |---|---|
+    | `char1.png` | Character portrait — bar row 1 |
+    | `char2.png` | Character portrait — bar row 2 |
+    | `char3.png` | Character portrait — bar row 3 |
+    | `mainm.jpeg` | About Me reveal portrait 1 |
+    | `mainm2.jpeg` | About Me reveal portrait 2 |
+    | `mainf.jpeg` | About Me reveal portrait 3 |
+    | `hero.png` | Hero image |
+    | `icon1.png` | Stat bar icon — platform 1 |
+    | `icon2.png` | Stat bar icon — platform 2 |
+    | `icon3.png` | Stat bar icon — platform 3 |
+    | `newsign.png` | "New" badge overlay on Socials bars |
+    | `card.png` | Card asset |
+
+    <Note>
+      The original assets are shared via Google Drive. If you are customizing this for your own portfolio, you can substitute any MP4 videos and PNG/JPEG images of your choice as long as the filenames match those listed above, or update the import paths in the relevant component files.
+    </Note>
+  </Step>
+
+  <Step title="Start the development server">
+    Run the Vite dev server with HMR:
+
+    ```bash
+    npm run dev
+    ```
+
+    Vite will print a local URL (typically `http://localhost:5173`). Open it in your browser to see the portfolio running.
+  </Step>
+
+</Steps>
+
+## Available Scripts
+
+All scripts are defined in `package.json` and run through npm:
+
+| Script | Command | Description |
+|---|---|---|
+| `dev` | `vite` | Starts the Vite dev server with hot module replacement |
+| `build` | `vite build` | Produces a production-optimised static bundle in `dist/` |
+| `build:watch` | `node scripts/watch-build.mjs` | Runs a production build and re-builds automatically whenever source files change |
+| `preview` | `vite preview` | Serves the `dist/` build locally to preview the production output |
+| `lint` | `eslint .` | Runs ESLint across the entire project |
+
+<Tip>
+  Use `npm run build:watch` during deployment workflows where you want a live-rebuilt `dist/` folder without running the full dev server. The custom `scripts/watch-build.mjs` script watches `src/`, `public/`, `index.html`, `package.json`, and `vite.config.js` for changes and debounces rebuilds to avoid redundant runs.
+</Tip>
+
+## Vite Configuration
+
+The project uses a minimal Vite config that enables the React plugin for JSX and fast refresh:
+
+```js vite.config.js
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+})
+```
+
+No custom aliases, proxy settings, or build targets are needed out of the box.

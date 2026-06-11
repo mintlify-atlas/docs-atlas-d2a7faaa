@@ -1,0 +1,216 @@
+---
+title: "Theming: Colors, Fonts, and Visual Style"
+sidebarTitle: "Theming"
+description: "Customize the color palette, typography, and decorative elements that give the Persona 3 portfolio its signature dark-fantasy aesthetic."
+---
+
+The Persona 3 portfolio site has no central theme file — visual styles are embedded as inline `<style>` tags inside individual JSX components, following a per-component CSS-in-JS pattern. This means color values, font imports, and decoration rules are scattered across files rather than living in a single stylesheet. Understanding where each value lives is essential before you start customizing.
+
+<Warning>
+  CSS is **not** centralized. Each component (`P3Menu.jsx`, `AboutMe.jsx`, `Socials.jsx`, etc.) contains its own `<style>` block with hard-coded color values and `@import` font declarations. Changing the accent color, for example, requires a find-and-replace across multiple files rather than editing one variable.
+</Warning>
+
+---
+
+## Color Palette
+
+The site uses a dark, high-contrast palette inspired by Persona 3's deep navy and red UI motifs. The table below lists every key color token, its hex value, and the component(s) where it appears.
+
+| Role | Hex | Used In |
+|---|---|---|
+| Background base | `#04060f` | `P3Menu.jsx`, `App.css` |
+| Primary accent / active | `#c4001a` | `P3Menu.jsx`, `AboutMe.jsx`, `Socials.jsx`, `.p3-stripe` |
+| Highlight / selection | `#f38493` | `P3Menu.jsx` (active item glow), `.p3-stripe2` |
+| Menu label active (dark fill) | `#6b0010` | `P3Menu.jsx` active label underlay |
+| Menu label inactive | `#3ce2ff` | `P3Menu.jsx` default label color |
+| Menu label hover | `#00d9ff` | `P3Menu.jsx` hover state |
+| About / Socials bar background | `#111` | `AboutMe.jsx`, `Socials.jsx` |
+| About / Socials active bar | `#c4001a` | `AboutMe.jsx`, `Socials.jsx` selected bar |
+| Resume panel background | `#10185f` | `ResumePage.jsx` left panel |
+| Resume detail panel background | `#0f1c69` | `ResumePage.jsx` gradient right panel |
+| Resume accent (cyan) | `#85f4ff` / `#8ef5ff` | `ResumePage.jsx` headings, highlights |
+| Page transition — default | `#0d1a3a`, `#1a6aff`, `#7dd4fc` | `PageTransition.jsx` default variant |
+| Page transition — About | `#00184c`, `#53edff`, `#ffffff` | `PageTransition.jsx` about variant |
+| Page transition — Resume | `#0f1760`, `#7ff6ff`, `#ffffff` | `PageTransition.jsx` resume variant |
+| Page transition — Socials | `#00184c`, `#00dff7`, `#ffffff` | `PageTransition.jsx` socials variant |
+
+---
+
+## Changing the Accent Color
+
+The primary red accent (`#c4001a`) is the most visually dominant color on the site. It appears in the active menu selection underlay, the animated bar highlights in `AboutMe` and `Socials`, and the `.p3-stripe` decoration. To change it globally:
+
+1. Open your editor's project-wide **find and replace** (`Ctrl+Shift+H` / `Cmd+Shift+H`).
+2. Search for `#c4001a` across the entire `src/` directory.
+3. Replace every occurrence with your chosen hex value.
+
+The companion dark variant `#6b0010` (used for the active label fill) should also be updated to a darker shade of your new accent. A good rule of thumb is to use 40–50% of the brightness of your main accent.
+
+```css
+/* Original */
+background: #c4001a;   /* active accent */
+background: #6b0010;   /* dark active fill */
+
+/* Example: swap to a teal accent */
+background: #007a6e;
+background: #00352f;
+```
+
+<Tip>
+  To avoid future find-replace work, consider creating a `src/theme.js` constants file and importing values from it in each component. See the tip at the bottom of this page for a starter template.
+</Tip>
+
+---
+
+## Fonts
+
+The site loads four Google Fonts families, each serving a distinct typographic role.
+
+| Family | Weight / Style | Role | Loaded In |
+|---|---|---|---|
+| **Anton** | Regular italic | Menu labels, resume section titles | `index.html`, `P3Menu.jsx` inline style |
+| **Bebas Neue** | Regular | Stats, hints, role labels, nav buttons | `AboutMe.jsx` inline style, `Socials.jsx` inline style |
+| **Barlow Condensed** | Various | Body copy in About Me and Socials panels | `AboutMe.jsx` inline style, `Socials.jsx` inline style |
+| **Montserrat** | 300 (light) | Reveal panel descriptive text | Relevant panel component inline style |
+
+Fonts are loaded via `@import` at the top of each component's embedded `<style>` tag. For example, `P3Menu.jsx` contains:
+
+```jsx
+<style>{`
+  @import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+
+  .p3-menu-label {
+    font-family: 'Anton', sans-serif;
+    font-style: italic;
+  }
+`}</style>
+```
+
+`AboutMe.jsx` and `Socials.jsx` each contain:
+
+```jsx
+<style>{`
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600&display=swap');
+`}</style>
+```
+
+---
+
+## Changing Fonts
+
+To swap a font, update the Google Fonts `@import` URL **and** the `font-family` declaration in the same `<style>` block.
+
+1. Choose a replacement on [fonts.google.com](https://fonts.google.com) and copy its `@import` URL.
+2. Replace the existing `@import` in the relevant component's `<style>` tag.
+3. Update every `font-family` rule in that same block.
+
+```jsx
+{/* Before — Anton for menu labels */}
+<style>{`
+  @import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+  .p3-menu-label { font-family: 'Anton', sans-serif; }
+`}</style>
+
+{/* After — swap to Oswald */}
+<style>{`
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap');
+  .p3-menu-label { font-family: 'Oswald', sans-serif; }
+`}</style>
+```
+
+Remember to update `index.html` as well if the font was also loaded there via a `<link>` tag.
+
+---
+
+## Decoration Elements
+
+Several purely decorative elements are defined in the global CSS and rendered as empty `<div>` nodes inside `P3Menu.jsx`.
+
+### `.p3-stripe`
+
+A 5 px wide vertical stripe pinned to the right edge of the viewport, filled with the primary red accent (`#c4001a`).
+
+```css
+.p3-stripe {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 5px;
+  height: 100%;
+  background: #c4001a;
+}
+```
+
+To **change the color**, replace `#c4001a` with your accent. To **remove it**, delete the corresponding `<div className="p3-stripe" />` in `P3Menu.jsx`.
+
+### `.p3-stripe2`
+
+A thinner 2 px stripe, offset 9 px from the right edge, with a light-pink tint (`#f38493`). It creates the double-rule effect common in Persona UI frames.
+
+```css
+.p3-stripe2 {
+  position: absolute;
+  right: 9px;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: #f38493;
+}
+```
+
+### `.p3-name-tag`
+
+A small rotated watermark in the top-left corner that reads "jade's / persona". It uses `transform: rotate(18deg)` and a low opacity to keep it subtle.
+
+To change the watermark text, find the element in `P3Menu.jsx` and update its inner text:
+
+```jsx
+{/* Change the watermark label */}
+<div className="p3-name-tag">your name / portfolio</div>
+```
+
+### `.p3-bg-word`
+
+A large full-bleed "SYSTEM" text node rendered behind the menu list as a background watermark — a holdover from the original `P3Menu.jsx` prototype. To remove it, delete the `<div className="p3-bg-word">SYSTEM</div>` element and its CSS rule.
+
+---
+
+## Creating a Shared Theme File
+
+Because styles are currently spread across components, a shared constants file can save significant time when rebranding.
+
+<Tip>
+  Create `src/theme.js` and import from it in every component that needs a color or font name. This won't automatically update embedded `<style>` strings, but it works well for inline `style={{}}` props and JavaScript-driven animation values (e.g., Framer Motion color props).
+
+  ```js
+  // src/theme.js
+  export const colors = {
+    bg:          '#04060f',
+    accent:      '#c4001a',
+    accentDark:  '#6b0010',
+    highlight:   '#f38493',
+    labelActive: '#3ce2ff',
+    labelHover:  '#00d9ff',
+    resumeBg:    '#10185f',
+    resumeAccent:'#85f4ff',
+  };
+
+  export const fonts = {
+    menu:   "'Anton', sans-serif",
+    ui:     "'Bebas Neue', sans-serif",
+    body:   "'Barlow Condensed', sans-serif",
+    reveal: "'Montserrat', sans-serif",
+  };
+  ```
+
+  Then import in a component:
+
+  ```jsx
+  import { colors, fonts } from '../theme';
+
+  // Use in a Framer Motion variant or inline style:
+  <motion.div style={{ background: colors.accent, fontFamily: fonts.menu }}>
+    ABOUT ME
+  </motion.div>
+  ```
+</Tip>

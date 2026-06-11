@@ -1,0 +1,72 @@
+{
+  "projectType": "frontend",
+  "projectName": "Persona 3 Portfolio Website",
+  "projectDescription": "A Persona 3-inspired personal portfolio website built with React, Vite, and Framer Motion — featuring animated menus, page transitions, and a game-style UI for showcasing About Me, Resume, and Socials sections.",
+  "theme": "almond",
+  "primaryColor": "#ef7025",
+  "lightColor": "#eec9bc",
+  "darkColor": "#4fa1ab",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Overview",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": ["introduction", "getting-started/installation", "getting-started/project-structure"]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": ["concepts/routing", "concepts/page-transitions", "concepts/animation-system"]
+          }
+        ]
+      },
+      {
+        "tab": "Components",
+        "groups": [
+          {
+            "group": "Navigation",
+            "pages": ["components/p3-menu", "components/page-transition"]
+          },
+          {
+            "group": "Pages",
+            "pages": ["components/about-me", "components/resume-page", "components/socials"]
+          },
+          {
+            "group": "Customization",
+            "pages": ["customization/theming", "customization/menu-items", "customization/assets"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Persona 3 game-inspired UI design with dark backgrounds, geometric clip-paths, and bold typography",
+    "Animated main menu (P3Menu) with keyboard navigation (↑↓ arrows + Enter)",
+    "Framer Motion page transitions with per-route animation variants (default, about, resume, socials)",
+    "About Me page with interactive character bars, reveal panel, and portrait animations",
+    "Resume page with card-based section selector (Education, Skills, Projects, Experience) and detailed panel",
+    "Socials page with platform bars (Twitch, Instagram, TikTok), stats display, and info bars",
+    "Video backgrounds on all pages using looping MP4 assets",
+    "React Router v7 single-page application with BrowserRouter",
+    "Bebas Neue and Anton display fonts for the game aesthetic",
+    "Keyboard-first navigation across all pages (arrow keys, Enter, Escape, Backspace)"
+  ],
+  "publicApiSurface": [
+    "P3Menu component — props: onNavigate(page: string)",
+    "PageTransition component — props: children, variant ('default' | 'about' | 'resume' | 'socials')",
+    "AboutMe component — standalone page, uses useNavigate internally",
+    "ResumePage component — props: src (video URL string)",
+    "Socials component — standalone page, keyboard + mouse navigation",
+    "VideoPage component — props: src (video URL string), ArrowLeft key to go back",
+    "ITEMS array in P3Menu — menu entries: { id, label, page, fontSize, offsetX, offsetY, skew, skewY }",
+    "CLIP_SHAPES array in P3Menu — polygon clip-path generator functions (w, h) => string",
+    "REVEAL_CONTENT array in AboutMe — panel text: { upper: string[], lower: string }",
+    "ROLES array in AboutMe/Socials — { text, color, bg, border }",
+    "DefaultTransition, AboutTransition, ResumeTransition, SocialsTransition — Framer Motion overlay components",
+    "vite.config.js — defineConfig with @vitejs/plugin-react",
+    "npm run dev — start dev server",
+    "npm run build — production build",
+    "npm run preview — preview production build"
+  ]
+}
